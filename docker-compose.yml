@@ -5,6 +5,7 @@ services:
   db:
     image: mysql:8.0
     container_name: hr_ai_mysql
+    hostname: db
     restart: always
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
@@ -12,7 +13,7 @@ services:
       MYSQL_USER: hr_user
       MYSQL_PASSWORD: hr_password
     ports:
-      - "3306:3306" # Пробрасываем порт, чтобы можно было подключаться извне (например, через DBeaver)
+      - "3308:3306" # Пробрасываем порт, чтобы можно было подключаться извне (например, через DBeaver)
     volumes:
       - mysql_data:/var/lib/mysql
 
