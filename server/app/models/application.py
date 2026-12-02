@@ -12,6 +12,9 @@ class Application(Base):
     score = Column(Float, nullable=True) # Оценка от 0 до 100
     status = Column(String(50), default="new") # new, invited, rejected
     ai_summary = Column(Text, nullable=True) # Обоснование релевантности от LLM
+
+    hr_comment = Column(Text, nullable=True) # <--- НОВОЕ ПОЛЕ ДЛЯ КОММЕНТАРИЕВ
+
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Связи для удобного доступа

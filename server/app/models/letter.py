@@ -13,3 +13,12 @@ class Letter(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     application = relationship("Application")
+
+class LetterTemplate(Base):
+    __tablename__ = "letter_templates"
+
+    id = Column(Integer, primary_key=True, index=True)
+    type = Column(String(50), nullable=False) # invite или reject
+    content = Column(Text, nullable=False) # Сам текст шаблона
+    
+    created_at = Column(DateTime(timezone=True), server_default=func.now())

@@ -1,11 +1,7 @@
-version: '3.8'
-
 services:
-  # Наша база данных
   db:
     image: mysql:8.0
     container_name: hr_ai_mysql
-    hostname: db
     restart: always
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
@@ -13,11 +9,16 @@ services:
       MYSQL_USER: hr_user
       MYSQL_PASSWORD: hr_password
     ports:
-      - "3308:3306" # Пробрасываем порт, чтобы можно было подключаться извне (например, через DBeaver)
+      - "3308:3306"
     volumes:
       - mysql_data:/var/lib/mysql
+    # ДОБАВЛЯЕМ ПРОВЕРКУ ЗДОРОВЬЯ
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
-  # Наш FastAPI сервер
   server:
     build: ./server
     container_name: hr_ai_server
@@ -29,10 +30,12 @@ services:
       - DB_USER=hr_user
       - DB_PASSWORD=hr_password
       - DB_NAME=hr_ai_db
+    # ЖДЕМ, ПОКА БАЗА СТАНЕТ ЗДОРОВОЙ
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     volumes:
-      - ./server:/app # Синхронизируем папку, чтобы можно было менять код без пересборки
+      - ./server:/app
 
 volumes:
   mysql_data:

@@ -6,11 +6,17 @@ from app.models.vacancy import Vacancy
 from app.schemas.vacancy import VacancyCreate, VacancyResponse
 from app.services.llm_client import analyze_vacancy
 import json
+from app.api.deps import get_current_user
+from app.models.user import User
 
 router = APIRouter(prefix="/api/vacancies", tags=["Вакансии"])
 
 @router.post("/", response_model=VacancyResponse)
-def create_vacancy(vacancy: VacancyCreate, db: Session = Depends(get_db)):
+def create_vacancy(
+    vacancy: VacancyCreate, 
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
     # 1. Формируем текст для анализа
     full_text = f"Название: {vacancy.title}\nОписание: {vacancy.description}\nТребования: {vacancy.requirements}"
     
@@ -24,7 +30,8 @@ def create_vacancy(vacancy: VacancyCreate, db: Session = Depends(get_db)):
         description=vacancy.description,
         requirements=vacancy.requirements,
         status="open",
-        ai_filters=ai_filters_json # <--- Записываем результат AI
+        ai_filters=ai_filters_json, # <--- Записываем результат AI
+        user_id=current_user.id # <--- ПРИВЯЗЫВАЕМ К ЮЗЕРУ
     )
     
     db.add(db_vacancy)

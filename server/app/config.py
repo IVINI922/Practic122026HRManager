@@ -14,6 +14,10 @@ class Settings(BaseSettings):
     # Конфигурация для чтения .env файла
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
+    jwt_secret: str = "super_secret_hr_ai_key_change_in_production"
+    jwt_algorithm: str = "HS256"
+    jwt_expiration_minutes: int = 60 * 24 * 7 # Токен живет 7 дней
+
 # Создаем экземпляр настроек, который будем импортировать в других файлах
 settings = Settings()
 

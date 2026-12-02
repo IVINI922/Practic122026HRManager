@@ -60,32 +60,47 @@ def evaluate_candidate(vacancy_text: str, resume_text: str) -> dict:
         print(f"Ошибка при оценке: {e}")
         return {"score": 0, "summary": f"Ошибка оценки: {str(e)}"}
 
-def generate_letter(vacancy_text: str, candidate_name: str, resume_text: str, letter_type: str = "cover") -> str:
-    """
-    Генерирует письмо. letter_type: "cover" или "recommendation".
-    """
+def generate_letter(
+    vacancy_text: str, 
+    candidate_name: str, 
+    resume_text: str, 
+    letter_type: str,
+    template: str = None,
+    hr_comment: str = None
+) -> str:
+    
     base_rule = (
         "КРИТИЧЕСКИЕ ПРАВИЛА:\n"
-        "1. Ты пишешь письмо ОТ ЛИЦА HR-специалиста (рекрутера) для нанимающего менеджера (ЛПР).\n"
-        "2. НИКОГДА не пиши от первого лица (от лица кандидата). Используй третье лицо (например: 'Представляю вам кандидата...', 'Кандидат обладает...').\n"
-        "3. Используй ТОЛЬКО факты из предоставленного РЕЗЮМЕ кандидата. Запрещено приписывать кандидату навыки, которых нет в резюме.\n"
-        "4. Если кандидат не соответствует вакансии (например, в резюме нет нужных навыков), напиши об этом прямо и честно в письме."
+        "1. Используй ТОЛЬКО факты из РЕЗЮМЕ и ВАКАНСИИ.\n"
+        "2. Запрещено приписывать кандидату навыки, которых нет.\n"
     )
+    
+    # Если есть шаблон, просим адаптировать его
+    template_instruction = ""
+    if template:
+        template_instruction = (
+            f"\nВНИМАНИЕ! Ниже дан ШАБЛОН письма. Ты ДОЛЖЕН взять этот текст и заменить в нем все квадратные скобки [...] на реальные данные кандидата. "
+            f"НЕ ОСТАВЛЯЙ квадратные скобки в ответе. Если данных для замены нет, убери скобки и напиши что-то нейтральное.\n"
+            f"ТЕКСТ ШАБЛОНА:\n---\n{template}\n---"
+        )
 
-    if letter_type == "cover":
-        system_prompt = f"Ты — опытный HR. Напиши короткое, вежливое сопроводительное письмо нанимающему менеджеру. {base_rule}"
+    comment_instruction = ""
+    if hr_comment and hr_comment != "Нет дополнительных комментариев":
+        comment_instruction = f"\nДОПОЛНИТЕЛЬНЫЙ КОММЕНТАРИЙ HR (учти это при написании): {hr_comment}"
+
+    if letter_type == "invite":
+        system_prompt = f"Ты — HR. Напиши приглашение на собеседование КАНДИДАТУ. {base_rule} {template_instruction} {comment_instruction}"
+    elif letter_type == "reject":
+        system_prompt = f"Ты — HR. Напиши вежливый отказ КАНДИДАТУ. {base_rule} {template_instruction} {comment_instruction}"
     else:
-        system_prompt = f"Ты — опытный HR. Напиши рекомендацию нанимающему менеджеру. {base_rule}"
+        return "Ошибка: Неизвестный тип письма."
 
     user_prompt = f"""
-    ВАКАНСИЯ:
-    {vacancy_text}
-    
+    ВАКАНСИЯ: {vacancy_text}
     КАНДИДАТ: {candidate_name}
-    РЕЗЮМЕ (ЕДИНСТВЕННЫЙ ИСТОЧНИК ПРАВДЫ):
-    {resume_text}
+    РЕЗЮМЕ: {resume_text}
     
-    Напиши письмо ОТ ЛИЦА HR, строго основываясь на резюме.
+    Напиши письмо.
     """
 
     try:
@@ -95,7 +110,7 @@ def generate_letter(vacancy_text: str, candidate_name: str, resume_text: str, le
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt}
             ],
-            temperature=0.2, 
+            temperature=0.3,
             max_tokens=1000
         )
         return response.choices[0].message.content
