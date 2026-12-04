@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "HH Ai helper",
+  "version": "1.0",
+  "description": "Расширение для HR AI",
+  "host_permissions": ["https://*.hh.ru/*", "http://localhost:8000/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://*.hh.ru/*"],
+      "js": ["content.js"],
+      "css": ["styles.css"]
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "HH Helper"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}
